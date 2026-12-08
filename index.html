@@ -255,7 +255,14 @@ const i18n = {
   }
 };
 
-/* ===== LISTE DES CHIENS ===== */
+/* ===== LISTE DES CHIENS =====
+   Champ optionnel : birth:'AAAA-MM-JJ'  (date de naissance estimée)
+   Formats acceptés : '2023-06-15', '2023-06' (jour = 1er du mois) ou '2023' (1er janvier).
+   - Renseigné  -> l'âge (ex. "8 mois", "2 ans") s'affiche automatiquement sur la fiche
+                   et se met à jour tout seul chaque jour.
+   - Non renseigné (ou absent) -> rien n'est affiché.
+   Exemple : { name:'Shumi', ..., age:'adulte', birth:'2024-05-10', ... }
+*/
 
 const animals = [
 {
@@ -1609,6 +1616,27 @@ function ageLabel(v, species){
   if(v==='chaton' && species==='nac') return lang==='fr' ? 'jeune' : 'ghjovanu';
   return lang==='fr' ? ({chaton:'chaton / chiot',adulte:'adulte',senior:'senior'}[v] || v) : ({chaton:'gattinu / cagnolu',adulte:'adultu',senior:'seniore'}[v] || v)
 }
+function parseBirth(b){
+  if(!b) return null;
+  const m = String(b).trim().match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+  if(!m) return null;
+  const y=+m[1], mo=m[2]?+m[2]:1, d=m[3]?+m[3]:1;
+  const date = new Date(y, mo-1, d);
+  return isNaN(date) || date > new Date() ? null : date;
+}
+function computedAge(birth){
+  const bd = parseBirth(birth);
+  if(!bd) return '';
+  const now = new Date();
+  let months = (now.getFullYear()-bd.getFullYear())*12 + (now.getMonth()-bd.getMonth());
+  if(now.getDate() < bd.getDate()) months--;
+  if(months < 0) return '';
+  const fr = lang==='fr';
+  if(months < 1)  return fr ? 'moins d\'1 mois' : 'menu d\'un mese';
+  if(months < 24) return months + ' ' + (fr ? 'mois' : (months===1 ? 'mese' : 'mesi'));
+  const years = Math.floor(months/12);
+  return years + ' ' + (fr ? (years>1 ? 'ans' : 'an') : 'anni');
+}
 function speciesLabel(v){
   const m = {chat:['🐱 Chat','🐱 Gattu'], chien:['🐶 Chien','🐶 Cane'], nac:['🐰 NAC','🐰 NAC']};
   return (m[v] || m.chien)[lang==='fr' ? 0 : 1];
@@ -1658,6 +1686,7 @@ function animalCard(a){
     <div class="animal-asso">${a.asso}</div>
     <div class="tags">
       <span class="tag">${a.gender} ${ageLabel(a.age, a.species)}</span>
+      ${computedAge(a.birth) ? `<span class="tag">🎂 ${computedAge(a.birth)}</span>` : ''}
       <span class="tag">${lang==='fr' ? a.race_fr : a.race_co}</span>
       ${a.fiv ? '<span class="tag">FIV/FeLV</span>' : ''}
     </div>
