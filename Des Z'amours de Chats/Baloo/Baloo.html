@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Baloo – Chat Européen à adopter à Ajaccio | Adopti Corsica</title>
-  <meta name="description" content="Baloo, Chat Européen de 6 mois, à adopter à Ajaccio auprès de Des Z'amours de Chats." />
+  <meta name="description" content="Baloo, Chat Européen, à adopter à Ajaccio auprès de Des Z'amours de Chats." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="author" content="Adopti Corsica" />
   <meta name="theme-color" content="#0b2941" />
@@ -19,7 +19,7 @@
   <meta property="og:site_name" content="Adopti Corsica" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Baloo – Chat Européen à adopter à Ajaccio" />
-  <meta property="og:description" content="Baloo, Chat Européen de 6 mois, à adopter à Ajaccio auprès de Des Z'amours de Chats." />
+  <meta property="og:description" content="Baloo, Chat Européen, à adopter à Ajaccio auprès de Des Z'amours de Chats." />
   <meta property="og:image" content="https://adopticorsica.github.io/accueil/Des%20Z'amours%20de%20Chats/Baloo/Baloo_2.jpg" />
   <meta property="og:url" content="https://adopticorsica.github.io/accueil/Des%20Z'amours%20de%20Chats/Baloo/Baloo.html" />
 
@@ -132,16 +132,18 @@
             <div class="tags">
               <span class="tag" data-fr>🐱 Chat</span>
               <span class="tag" data-co>🐱 Gattu</span>
-              <span class="tag" data-fr>♂ chaton</span>
-              <span class="tag" data-co>♂ gattinu</span>
+              <span class="tag" data-fr>♂ Chaton</span>
+              <span class="tag" data-co>♂ Gattinu</span>
+              <span class="tag age-auto" data-fr data-birth="2026-04-10"></span>
+              <span class="tag age-auto" data-co data-birth="2026-04-10"></span>
               <span class="tag" data-fr>Chat Européen</span>
               <span class="tag" data-co>Chat Européen</span>
               <span class="tag">📍 Ajaccio</span>
               
             </div>
 
-            <div class="compat-item" data-fr><strong>6 mois</strong> · Vacciné, identifié & stérilisé</div>
-            <div class="compat-item" data-co><strong>6 mesi</strong> · Vaccinatu, identificatu è sterilizatu</div>
+            <div class="compat-item" data-fr>Vacciné, identifié & stérilisé</div>
+            <div class="compat-item" data-co>Vaccinatu, identificatu è sterilizatu</div>
 
             <div class="compat-row" data-fr>
               
@@ -197,6 +199,36 @@
       document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     });
   });
+
+  /* ===== Âge calculé à partir de la date de naissance estimée =====
+     Dans la rangée de tags : <span class="tag age-auto" data-fr data-birth="AAAA-MM-JJ"></span>
+     et sa version corse avec data-co à la place de data-fr.
+     Formats : '2026-06-08', '2026-06' ou '2026'. Vide ou absent => rien n'est affiché. */
+  (function(){
+    function parseBirth(b){
+      const m = String(b || '').trim().match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+      if(!m) return null;
+      const d = new Date(+m[1], (m[2] ? +m[2] : 1) - 1, m[3] ? +m[3] : 1);
+      return isNaN(d) || d > new Date() ? null : d;
+    }
+    function ageText(birth, co){
+      const bd = parseBirth(birth);
+      if(!bd) return '';
+      const now = new Date();
+      let months = (now.getFullYear() - bd.getFullYear()) * 12 + (now.getMonth() - bd.getMonth());
+      if(now.getDate() < bd.getDate()) months--;
+      if(months < 0) return '';
+      if(months < 1) return co ? "menu d'un mese" : "moins d'1 mois";
+      if(months < 24) return months + ' ' + (co ? (months === 1 ? 'mese' : 'mesi') : 'mois');
+      const y = Math.floor(months / 12);
+      return y + ' ' + (co ? 'anni' : (y > 1 ? 'ans' : 'an'));
+    }
+    document.querySelectorAll('.age-auto').forEach(el => {
+      const txt = ageText(el.dataset.birth, el.hasAttribute('data-co'));
+      if(txt) el.textContent = '🎂 ' + txt;
+      else el.remove();
+    });
+  })();
 
   (function(){
     const carousel = document.getElementById('ficheCarousel');
